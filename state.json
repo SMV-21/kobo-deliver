@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "date": "2026-12-28",
+      "path": "issues/2026-12-28.html",
+      "title": "Engineering Digest, 28 December 2026"
+    }
+  ],
+  "seen": {
+    "https://blog.cloudflare.com/tepd-disaggregation/": "2026-12-28",
+    "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/": "2026-12-28",
+    "https://netflixtechblog.com/from-nine-hours-to-one-rethinking-how-netflix-runs-machine-learning-on-its-catalog-3c697eeed4e4": "2026-12-28",
+    "https://www.datadoghq.com/blog/engineering/measuring-agent-experience/": "2026-12-28"
+  }
+}
