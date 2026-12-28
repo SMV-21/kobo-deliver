@@ -61,13 +61,16 @@ SCHEMA = {
 }
 
 PROMPT = """\
-Summarise the engineering blog article below for an experienced software engineer \
-reading on an e-reader.
+Summarise the engineering blog article below for a curious general software developer \
+reading over morning coffee. They do not know this article's specialist field.
 
-- Write about {words} words in total, in English, split into 2 to 5 short sections.
-- Cover the problem, the approach and why it was chosen, the results with their \
-concrete numbers, and the trade-offs or lessons.
-- Use only facts stated in the article. Never guess or add outside knowledge.
+- Write about {words} words in total, in English, split into 2 or 3 short sections.
+- Start with the problem and why it matters, in everyday terms. Then give the main idea, \
+the most telling result, and one lesson a developer elsewhere could use.
+- Use simple words and short sentences. Avoid jargon and acronyms; if one is essential, \
+explain it in a few words the first time.
+- Leave out deep implementation detail, tool lists and minor numbers.
+- Use only facts stated in the article, apart from those short explanations of terms. Never guess.
 - Use your own words, not the article's sentences.
 - Plain text only: no Markdown, HTML, URLs, code blocks or bullet characters.
 - If is_engineering is false, return an empty sections list.
@@ -383,7 +386,7 @@ def build(root, config, now, api_key, force=False):
     number = f" ({len(earlier) + 1})" if earlier else ""
     suffix = f"-{len(earlier) + 1}" if earlier else ""
     issue = {"date": today.isoformat(), "path": f"issues/{today}{suffix}.html",
-             "title": f"Engineering Digest, {long_date(today)}{number}"}
+             "title": f"Digest {today.day} {today:%b}{number}"}
     state["issues"].append(issue)
     target = root / "site" / issue["path"]
     target.parent.mkdir(parents=True, exist_ok=True)

@@ -3,7 +3,7 @@
 A daily engineering digest for a Kobo. Before 07:00 Lisbon time, GitHub Actions:
 
 1. reads the feeds in `feeds.toml` and picks posts that have not been used yet;
-2. asks Gemini for a summary of each until the issue is 10 to 15 minutes of reading;
+2. asks Gemini for a summary of each until the issue is 5 to 8 minutes of reading;
 3. publishes the issue on GitHub Pages;
 4. saves that page's URL to Instapaper through its API, which the Kobo syncs.
 
