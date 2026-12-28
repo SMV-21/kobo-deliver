@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digest 28 Dec (2)</title>
+<style>
+body { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 Georgia, serif; color: #111; background: #fff; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 3rem; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<article>
+<h1>Digest 28 Dec (2)</h1>
+<p>4 articles, about 6 minutes of reading. Summaries are written by AI and may contain mistakes; each one links to the original.</p>
+<h2>Introducing Autonomous WAF: The attack is in the pattern</h2>
+<p><em>Cloudflare · 22 December 2026 · 1 min read · <a href="https://blog.cloudflare.com/autonomous-waf/">Read the original</a> (11 min)</em></p>
+<h3>The Problem and Main Idea</h3>
+<p>Traditional web security tools look at every incoming internet request on its own. They are great at spotting known attack signatures, but modern automated hacking programs act differently. They spread their actions across many requests, change their tools, rotate through different network addresses, and send traffic that looks completely normal when viewed one request at a time. Because of this, traditional firewalls fail to see the broader attack.</p>
+<p>To solve this, a new system analyzes a website&#x27;s overall traffic over time rather than judging individual requests. It looks for unusual shifts, strange error rates, or sudden changes compared to how the website normally behaves. By tracking these patterns across many requests over a period of time, the system can spot automated scanning campaigns and complex attacks that would otherwise slip right past standard defenses.</p>
+<h3>Results and Developer Lesson</h3>
+<p>When tested on real traffic, this stateful analysis approach correctly flagged large hidden campaigns involving automated document probing, database injection attempts, and password reset abuse. These attacks had completely bypassed per-request rules because no single request looked dangerous on its own. The detection engine successfully surfaced these threats while generating no false alarms on normal, quiet background traffic.</p>
+<p>The key lesson for developers elsewhere is that relying entirely on single-event checks leaves applications blind to distributed threats. Building defenses that look at behavior over time and correlate events across a broader window is essential for catching modern automated attacks that purposefully hide their steps.</p>
+<h2>What if your data analytics agent can learn in between requests?</h2>
+<p><em>GitHub · 22 December 2026 · 2 min read · <a href="https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/">Read the original</a> (5 min)</em></p>
+<h3>Hidden Clues Outside the Guide</h3>
+<p>GitHub built an automated data agent to let staff answer their own analytics questions. A curated guide describing where data lives already helped the agent work faster and more accurately. Still, the most useful clues lived outside that guide. They sat inside everyday queries written by staff and inside the agent&#x27;s own chat logs, where the same mistakes and retries kept returning. Searching months of past work for every live question would take too long and cost too much. So the team designed a way for the agent to learn quietly between requests.</p>
+<h3>Two Background Learning Loops</h3>
+<p>Their idea uses two scheduled jobs that run separately from live chats. Both follow a strict filter. Every saved lesson must improve future work, apply to many tasks instead of one odd case, and add something genuinely new. Otherwise, extra notes crowd out better advice, waste resources, and can mislead the agent.</p>
+<p>The first job runs nightly. It scans past employee queries and drops automated refreshes and health checks. It also merges repeated queries that differ only by dates or formatting, then ranks what stays by broad team use. An automated reader adds a plain summary of the business question each query answers. Now the agent can search by intent instead of raw database code. In internal tests, this library lifted accuracy on hard questions by about 20 percentage points, with no meaningful increase in wait time. Seeing a similar query shows which tables to use, how to join them, and how to summarize results.</p>
+<h3>Catching Silent Failures and the Takeaway</h3>
+<p>The second job runs weekly and reads the agent&#x27;s past session logs, which capture steps, failed tries, retries, and user corrections. Checking those logs by hand is far too slow. One log alone rarely helps, because patterns only appear in bulk. This weekly review spots repeated snags and opens a pull request, a proposed change waiting for review, to update instructions or guides. It caught outdated documentation and bad assumptions about data types across databases. Users never noticed those bugs because the agent retried and recovered on its own.</p>
+<p>The main lesson applies well beyond data tools. Do not dump raw history into live work, and do not assume a recovered error means nothing is broken. Process history in the background, look for patterns across many runs, and save only new, reusable lessons. That keeps your system improving without slowing anyone down.</p>
+<h2>Building a Real-Time Ads Entity Graph</h2>
+<p><em>Netflix · 21 December 2026 · 2 min read · <a href="https://netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371">Read the original</a> (15 min)</em></p>
+<h3>The one-way street problem</h3>
+<p>Netflix Ads runs on a big web of linked business records. An advertiser buys through ad accounts. Each account holds campaigns, and each campaign splits into line items, which are the units targeted, priced, and delivered. Different teams own these records in separate services joined by one combined API, a single front door for fetching data.</p>
+<p>This setup handles single lookups well, but it struggles with questions that span records. Asking which line items under an advertiser are falling behind takes at least four service calls. Asking the reverse, which advertisers have line items at risk, cannot be done directly because links only point downward. Adding backward links across teams takes heavy coordination and ties fast-moving services too tightly together.</p>
+<h3>A mirror built from small pieces</h3>
+<p>Netflix solved this by building the Ads Entity Graph. It lives in a graph database, a store built for following links in any direction. Crucially, it is a mirror, not the official source of truth. That lets it focus on fast lookups and be rebuilt from events. Because it is a copy, it keeps extra link details so it can apply the original access rules.</p>
+<p>Instead of one giant loading job, every record type gets its own small, separate pipeline. When a source record changes, its pipeline catches the ID and fetches the latest details. It sends that same update to both a data warehouse and the graph. A single shared model builds the queries, IDs, and shapes for every pipeline automatically.</p>
+<p>Each pipeline writes only the fields it owns. When linking to another team&#x27;s record, it leaves a placeholder holding just an ID. Later, the owning pipeline fills in that placeholder with no coordination needed. Predictable IDs mean updates can also be replayed safely.</p>
+<h3>Fast answers and a useful lesson</h3>
+<p>Today the graph joins 245 record types with roughly 100 million links. It typically stays about three seconds behind the source systems. Questions that once needed at least four calls, or could not run directly, now finish in one lookup. Sending identical updates to the data warehouse also gives a clear health check for missing data.</p>
+<p>The trade-off is a shared dependency and a single-writer database that will need watching as the graph grows. For developers elsewhere, the clearest lesson is how independent pipelines and placeholder links connect separate teams&#x27; data without tight coupling. Next, Netflix plans a way to ask questions in everyday language.</p>
+<h2>Scaling API security findings with streaming and bounded memory</h2>
+<p><em>Datadog · 14 December 2026 · 1 min read · <a href="https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/">Read the original</a> (11 min)</em></p>
+<h3>The Problem and Main Idea</h3>
+<p>A software team needed to expand their API security product to report not just security failures, but also successful evaluations across millions of endpoints. Their old backend pipeline loaded all data at once into memory and fetched results in single large network responses. As the number of monitored organizations grew, these old choices caused high memory use and hit strict size limits on network calls.</p>
+<p>To solve this, the team replaced their single-response data loading with a streaming approach. Instead of gathering every endpoint into memory before doing any work, the system now processes data in small, incoming chunks. They also separated active organizations from inactive ones using a cached database table, which stopped the system from wasting time on unnecessary work and eliminated unstable schedule changes.</p>
+<h3>Results and Developer Lesson</h3>
+<p>This redesign allowed the pipeline to produce four times more security findings while using only slightly more central processing unit power. Peak memory usage dropped significantly and stayed completely flat no matter how many millions of endpoints an organization had. This stable resource usage finally enabled the team to launch new compliance reporting features safely.</p>
+<p>The key lesson for developers elsewhere is to carefully examine implicit assumptions that work well at a small scale. Decisions like loading entire result sets into memory or assuming a success is simply the exact opposite of a failure will eventually break as a system grows. Questioning these basic definitions early can prevent painful and costly redesigns later.</p>
+</article>
+</body>
+</html>
