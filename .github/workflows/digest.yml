@@ -1,0 +1,89 @@
+name: Daily digest
+
+on:
+  schedule:
+    # Lisbon time, summer and winter. GitHub can delay or drop scheduled runs, so
+    # there are three chances before 07:00. Once an issue has been delivered, the
+    # later runs stop without doing anything.
+    - cron: "47 4 * * *"
+      timezone: "Europe/Lisbon"
+    - cron: "37 5 * * *"
+      timezone: "Europe/Lisbon"
+    - cron: "23 6 * * *"
+      timezone: "Europe/Lisbon"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Make another issue even if today's was delivered
+        type: boolean
+        default: false
+
+concurrency:
+  group: digest
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commit the issue and state.json
+  pages: write
+  id-token: write   # required by deploy-pages
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}   # latest commit, not the one from trigger time
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Build issue
+        id: build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: python digest.py build $FORCE
+
+      - uses: actions/configure-pages@v6
+        if: steps.build.outputs.path
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.build.outputs.path
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        if: steps.build.outputs.path
+        uses: actions/deploy-pages@v5
+
+      - name: Save to Instapaper
+        if: steps.build.outputs.path
+        env:
+          INSTAPAPER_USERNAME: ${{ secrets.INSTAPAPER_USERNAME }}
+          INSTAPAPER_PASSWORD: ${{ secrets.INSTAPAPER_PASSWORD }}
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+          ISSUE_PATH: ${{ steps.build.outputs.path }}
+          ISSUE_TITLE: ${{ steps.build.outputs.title }}
+        run: python digest.py save "${PAGE_URL%/}/$ISSUE_PATH" "$ISSUE_TITLE"
+
+      # Last on purpose: state.json marks the issue as delivered, so if anything
+      # above fails, the next scheduled run tries again.
+      - name: Record delivery
+        if: steps.build.outputs.path
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site state.json
+          git commit -m "Digest $(basename "${{ steps.build.outputs.path }}" .html)"
+          git pull --rebase
+          git push

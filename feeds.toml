@@ -1,0 +1,31 @@
+# Reading target for one issue, in minutes. This is the time to read the issue
+# itself (the summaries), not the original articles.
+min_minutes = 10
+max_minutes = 15
+words_per_minute = 225
+
+# Ignore posts older than this. Unread posts inside the window fill quiet days.
+lookback_days = 45
+
+timezone = "Europe/Lisbon"
+
+# Tried in order; the next model is used if one is unavailable or out of quota.
+gemini_models = ["gemini-helium", "gemini-3.5-flash-lite"]
+
+[[feeds]]
+name = "Cloudflare"
+url = "https://blog.cloudflare.com/rss/"
+
+[[feeds]]
+name = "Datadog"
+url = "https://www.datadoghq.com/blog/engineering/index.xml"
+
+[[feeds]]
+name = "Netflix"
+url = "https://netflixtechblog.com/feed"
+
+# GitHub no longer has an engineering-only feed (the old URL redirects here).
+# Non-engineering posts are filtered out by the Gemini step.
+[[feeds]]
+name = "GitHub"
+url = "https://github.blog/feed/"
