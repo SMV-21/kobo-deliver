@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digest 29 Dec</title>
+<style>
+body { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 Georgia, serif; color: #111; background: #fff; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 3rem; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<article>
+<h1>Digest 29 Dec</h1>
+<p>3 articles, about 5 minutes of reading. Summaries are written by AI and may contain mistakes; each one links to the original.</p>
+<h2>How we built UDP flood protection for Cloudflare Realtime</h2>
+<p><em>Cloudflare · 22 December 2026 · 2 min read · <a href="https://blog.cloudflare.com/dos-protection-stun-turn/">Read the original</a> (11 min)</em></p>
+<h3>When one bad actor hurts everyone</h3>
+<p>Video calls and online games need to move data fast with almost no delay. Cloudflare runs two public services that make this happen. One, called STUN, tells a device its public internet address, like a mirror. The other, called TURN, relays data between two devices when routers or firewalls block a direct link. Both run mostly over UDP, a fast network method that skips delivery checks.</p>
+<p>Being open to the internet makes these services targets for random scanners and flood attacks. Attackers can also fake a victim&#x27;s address so the server sends them larger replies. Cloudflare previously guarded against this with one shared limit on how many replies the service could send each second. In 2025, a traffic burst hit that limit. Regular video callers suddenly lost packets, feeling the pain of an attack even though the safety valve caused it.</p>
+<h3>Filtering junk at the right doorway</h3>
+<p>To stop one source from hurting everyone, the team added a per-user rate limit and built a filter to drop junk packets early. They ran the filter with eBPF, a Linux feature that lets small, safe programs inspect traffic inside the operating system itself. That keeps overhead tiny for real-time apps.</p>
+<p>Placement mattered just as much as speed. Inspecting every packet right as it arrived at a server would add delay to unrelated traffic sharing that machine. Instead, the filter sits right after Linux directs a packet to the right service, just before the app sees it. For the simple address lookup, it checks the packet shape. For the relay, it checks a shared table synced with the app and drops packets meant for nonexistent relays.</p>
+<h3>Calmer traffic and a practical lesson</h3>
+<p>After the rollout, the public address-lookup server saw a three-day surge of hundreds of thousands of invalid packets. Even with that noise, outgoing pressure stayed low and nothing like the 2025 incident occurred. Blocking bad packets early kept the path clear for legitimate users.</p>
+<p>There is a useful lesson here for any software team. A single shared rate limit lets one noisy or hostile user degrade life for everyone else. When you add filtering on shared servers, keep checks focused on the traffic that needs them so you do not slow down everything else.</p>
+<h2>Highlights from Git 2.98</h2>
+<p><em>GitHub · 21 December 2026 · 2 min read · <a href="https://blog.github.com/open-source/git/highlights-from-git-2-98/">Read the original</a> (13 min)</em></p>
+<h3>Faster Checks for Huge Codebases</h3>
+<p>When you upload changes to a code repository, the server verifies that every commit, folder, and file linked to your update actually exists. Without this safety check, an incomplete upload could corrupt the project. Previously, Git scanned the entire directory tree of the existing commit where your change attached. In a huge codebase, pushing a tiny two-file edit still meant reading every folder in the project. The work grew with the size of the whole repository instead of the size of your update.</p>
+<p>Git 2.98 adds an optional incremental check. It visits each new commit and compares its top folder with its parent. Any unchanged folder is skipped in a single step, no matter how large. Because inspecting big batches one commit at a time can slow things down, an automatic mode falls back to the full scan past 1,000 incoming commits. GitHub already runs this mode, and the results stand out. Across eleven massive single-repository codebases, processor time for these checks dropped by 68% to 98%. For several of them, typical server push handling dropped by 1.5 to 3.3 seconds. Across all of GitHub, 95% of checks now finish in 58 milliseconds or less, down from 147 milliseconds.</p>
+<h3>Shared Storage and the Road to 3.0</h3>
+<p>The release also fixes wasted work when repositories borrow history from a shared store to avoid copying data, as automated build servers and code forks often do. One fix stops shallow downloads from scanning the whole borrowed history, turning a 227-second check in one test into an immediate finish. Other fixes make reading bundled data faster and stop pushes from listing the same references twice.</p>
+<p>Git jumped on purpose from version 2.56.1 to 2.98 to warn that Git 3.0 is close. After one more regular release, Git 3.0 will arrive alongside a final 2.99 bug-fix release. It will change key defaults for new repositories, including SHA-256 (a newer cryptographic fingerprint) for object IDs and reftable (a newer storage format) for branches and tags, and it will require the Rust language to build Git from source.</p>
+<h3>Small Wins and a Lesson</h3>
+<p>Everyday work also gets smoother. Git now automatically reads a repository file that skips bulk formatting commits when checking who wrote a line of code, and it restores the intended 90-day keeping period for local history logs.</p>
+<p>The main lesson applies well beyond version control. Check whether validation steps in your own software scale with the whole dataset instead of the size of one change. When you build an incremental shortcut that loses speed on large batches, pair it with a simple cutoff that falls back to the classic full check.</p>
+<h2>Generative Recommendation at Netflix with Semantic IDs</h2>
+<p><em>Netflix · 19 December 2026 · 2 min read · <a href="https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4">Read the original</a> (7 min)</em></p>
+<h3>Helping new shows find viewers</h3>
+<p>When a new show launches on Netflix, it arrives with a story summary and a cast, but little viewing history. That makes it hard for a recommender to find the right audience. Plain catalog numbers do not help either. Each number is just a lookup key and says nothing about how titles relate.</p>
+<p>Netflix is testing a large language model, an AI that reads and writes text, to both recommend shows and answer questions about them. The main idea is a semantic ID: four learned codes built from a title&#x27;s content. Early codes capture broad traits, and later ones add detail. Two related thrillers might share the same starting codes. Because these IDs come from content, a new release immediately connects to older shows the model already knows.</p>
+<h3>One code at a time or all at once</h3>
+<p>Netflix added these IDs to the model&#x27;s vocabulary, replacing a separate ranking layer with normal text output. The team then tested two ways to generate a four-code ID. The first predicts one code at a time, guiding each step with earlier codes and limiting choices to valid catalog entries. The second predicts all four codes in parallel from the same context, without seeing the other predictions.</p>
+<p>Offline tests showed a clear tradeoff. Generating one code at a time gave better overall rankings, better discovery of unwatched shows, better answers about shows, and much lower training cost. Parallel prediction served about 75 percent more requests per second, though with lower accuracy overall. Compared to the earlier model without semantic IDs, the full system gained the most on new titles, jumping 77 percent in accuracy. Training also ran nearly three times faster and cost much less.</p>
+<h3>A lesson for other teams</h3>
+<p>Netflix picked step-by-step generation as its default for stronger quality and lower training cost, while parallel prediction fits cases focused on serving speed. Yet sharing one model across tasks brought no free wins. Adding semantic IDs hurt general knowledge and instruction-following at first, so the team added another training step to improve instruction-following. Training to answer questions about shows improved those answers, while recommendation accuracy barely changed.</p>
+<p>For developers elsewhere, the lesson is clear. Meaningful IDs help when you lack historical data, and how you generate outputs trades speed against accuracy. Still, never assume one shared system lifts every job together. Measure each skill separately and watch for regressions when making upgrades.</p>
+</article>
+</body>
+</html>
