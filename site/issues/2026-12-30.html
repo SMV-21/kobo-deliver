@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digest 30 Dec</title>
+<style>
+body { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 Georgia, serif; color: #111; background: #fff; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 3rem; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<article>
+<h1>Digest 30 Dec</h1>
+<p>3 articles, about 5 minutes of reading. Summaries are written by AI and may contain mistakes; each one links to the original.</p>
+<h2>Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong</h2>
+<p><em>GitHub · 29 December 2026 · 2 min read · <a href="https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/">Read the original</a> (9 min)</em></p>
+<h3>Why Old Code Is Not Always Safe</h3>
+<p>Many developers assume that software running quietly for decades must be safe. That belief feels comforting, yet hidden mistakes can sit untouched in critical systems for years. When someone finally uncovers one, the risk is immediate.</p>
+<p>This problem hit close to home for veteran security engineer Niels Provos. An AI (artificial intelligence) model named Mythos uncovered a serious flaw in OpenBSD, a security-focused operating system. Provos checked the code history and found he had written the mistake himself nearly three decades earlier. Even after twenty-seven years, a single crafted network message could crash an affected computer.</p>
+<h3>Designing Around What Could Go Wrong</h3>
+<p>Provos spent his career trying to picture how systems might break before attackers find out. While at university, he noticed faster computers would make stored passwords easier to guess. He co-created bcrypt, a tool that scrambles passwords into unreadable text. Its main idea was simple: let teams slow the scrambling down each year as computers speed up. Almost thirty years on, it remains widely used.</p>
+<p>At Google, he stopped attackers from abusing search by making their work hard enough that they moved elsewhere. That effort led to Google Safe Browsing, which spots harmful websites, warns browsers, and helps protect billions of devices. He also built honeypots, which are decoy servers and websites made only to attract attackers so defenders can watch their moves.</p>
+<h3>Keeping AI Agents Safe and Honest</h3>
+<p>Today, Provos focuses on AI agents, which are automated helpers that act on a user&#x27;s behalf. Giving them broad access is risky because tricky text on a webpage can steer them off course. His project, Iron Curtain, tackles this by turning plain English rules into fixed policies that a person checks first. That way, developers do not rely on another unpredictable AI model to act as the safety guard.</p>
+<p>The most telling result came when he paired everyday commercial models with a bug-hunting setup inside Iron Curtain, which he shared openly so project maintainers can use it too. It rediscovered an old flaw that Mythos had found in FFmpeg, along with a brand-new flaw there. Yet Provos notes that maintainers are already overwhelmed by low-quality automated reports. The lesson for any developer is clear: finding a possible bug is not enough. You need working proof that it is real. Whenever possible, design systems so whole groups of attacks cannot happen at all.</p>
+<h2>Lessons from the front lines: Defending against AI-powered cyber attacks</h2>
+<p><em>Cloudflare · 22 December 2026 · 2 min read · <a href="https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/">Read the original</a> (12 min)</em></p>
+<h3>Side Doors Under Attack</h3>
+<p>Teams usually guard their main website well. Now attackers use artificial intelligence agents, which are automated tools that plan steps and adapt on their own, to find softer targets. Cloudflare saw a 3,000 percent jump in emergency incident calls since the start of December. This matters because slow, patient hacking has become fast, tireless testing that leaves little time to react.</p>
+<p>Rather than breaking down the front door, these agents hunt for forgotten side doors. They target test sites, staging servers, and public preview pages for code changes. Teams often leave these lightly protected even when they hold real code, keys, or copied data. Attackers also use huge lists of stolen logins circulating online to enter as normal users.</p>
+<h3>Helpful Errors Become a Map</h3>
+<p>The core shift is how these tools learn from pushback. Developers have long relied on clear server error messages to fix bugs. Automated agents now read those replies like step-by-step instructions. If blocked for acting like a script, an agent tries again disguised as a normal browser seconds later. If a server complains about a bad data format, the agent adjusts its request until the server accepts the shape and runs backend code.</p>
+<p>Attacks are also shifting from classic database tricks to flaws in everyday app rules. One real case shows this clearly. An agent grabbed a security code meant only to prove a request came from the website itself, paired it with a half-finished login, and requested an old invoice link with predictable numbers. By chaining those three small gaps, it downloaded over 7,000 invoices in a single day.</p>
+<h3>One Lesson for Every Developer</h3>
+<p>One clear lesson applies to any developer building web services. Do not rely only on request limits tied to a network address. Automated agents easily rotate across many addresses to slip past them, and one stolen key working at a steady pace can still drain huge amounts of data.</p>
+<p>Instead, count requests per login token, the digital pass proving who is signed in, or per session. Apply tighter limits to links that list or export lots of records. That isolates an abused key without blocking honest people sharing an office network. Pair those caps with alerts that help lock abused keys fast, because every minute you delay an attacker helps the defender.</p>
+<h2>Isolating, observing and controlling AI agents</h2>
+<p><em>Netflix · 15 December 2026 · 2 min read · <a href="https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7">Read the original</a> (8 min)</em></p>
+<h3>The problem with trusting AI helpers</h3>
+<p>Netflix trusts its developers with broad access to internal systems. Today, those developers use AI agents, which are software assistants that perform tasks on their behalf. The trouble is that an agent inherits a developer&#x27;s trust without having a developer&#x27;s judgment. To make matters harder, teams are free to pick whichever agent tools and models fit their work. Building safety rules into just one tool would leave the rest exposed. Moving every agent onto a new central platform would also take too long. Netflix needed a faster way to give each agent its own identity, watch what it does, and enforce safety rules everywhere.</p>
+<h3>Wrapping agents where they already work</h3>
+<p>Netflix chose not to push everyone into separate virtual machines, which are isolated computer environments. Many jobs need direct access to a developer&#x27;s laptop, such as building native Apple apps or fixing local system settings. Instead, engineers wrapped existing tools in a lightweight sandbox, a restricted box built into the operating system. Inside the box, an agent cannot see real passwords or keys. Two helper programs sit outside. One is a proxy, a network gatekeeper that checks traffic, adds the agent&#x27;s own identity, and enforces rules. The other connects the pieces and sends out rule updates. The agent&#x27;s activity is also sent to a central log.</p>
+<p>To get this running quickly, engineers added the sandbox to the startup steps of major agent tools so it turned on by default. When it broke a job, such as blocking a remote login key, developers could opt out and record why. That kept most agents covered while showing the team what to fix next.</p>
+<h3>Why constant approval prompts failed</h3>
+<p>The biggest stumbling block came from permission rules. Netflix first watched agents for weeks to learn normal habits, then blocked new network requests unless a team owner approved them. Developers faced constant pop-up requests they did not understand. Most simply hit approve to unblock their work, which hurt productivity without improving safety. Switching from network rules to command-level permissions failed too. Owners still found the choices vague, and agents asked inconsistently.</p>
+<p>In the end, Netflix shifted rule ownership from individual teams to a central platform team. With a company-wide view of real activity, that team can roll out focused protections everywhere whenever a real risk appears. For other developers, the takeaway is clear. Start with safe defaults and a tracked opt-out, and do not rely on busy humans to approve constant, confusing exceptions.</p>
+</article>
+</body>
+</html>
