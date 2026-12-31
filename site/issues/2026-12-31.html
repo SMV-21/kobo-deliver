@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digest 31 Dec</title>
+<style>
+body { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 Georgia, serif; color: #111; background: #fff; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 3rem; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<article>
+<h1>Digest 31 Dec</h1>
+<p>4 articles, about 7 minutes of reading. Summaries are written by AI and may contain mistakes; each one links to the original.</p>
+<h2>Coding agents, automation, and Git under the hood: Top blog posts of 2026</h2>
+<p><em>GitHub · 30 December 2026 · 1 min read · <a href="https://blog.github.com/ai-and-ml/generative-ai/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026/">Read the original</a> (3 min)</em></p>
+<h3>The challenge of busy code projects</h3>
+<p>When several coding agents work on the same software project, teams face familiar problems. Coding agents are programs that can plan tasks and edit files. Teams must keep separate edits apart, decide who reviews the results, and manage everyone uploading changes at the same time. These issues matter because automated coding is growing quickly. In the twelve months ending September 30, GitHub&#x27;s yearly report counted 17.9 billion pushes, or uploads of changes, and 34.3 billion commits, or saved snapshots of code, alongside a sharp rise in work led by agents.</p>
+<h3>Splitting work and sharing lessons</h3>
+<p>The big idea behind GitHub&#x27;s most-read engineering stories of 2026 is breaking messy teamwork into cleaner pieces. Its coding tools can share what they learn from one task to help on the next across coding, command-line work, and code reviews. Rather than using one artificial intelligence model for everything, GitHub built Copilot Fusion. It picks which model, process, and amount of thinking to use while a job is underway. That system placed first on the Artificial Analysis Coding Agent Index. In a related approach, another model from a different family reviews the first one&#x27;s work.</p>
+<p>Git, the tool that tracks code history, uses the same separation idea at huge scale. When thousands of agents save to one repository, or shared code folder, Git splits data into two types. Saving unchanging objects requires no coordination between writers. Only changing a branch or tag, which marks a version or line of work, needs writers to coordinate.</p>
+<h3>A practical takeaway for developers</h3>
+<p>Any developer can use the main lesson here. Keep separate tasks apart so coordination only happens where shared records truly change. A built-in Git option called worktrees puts different branches in separate folders, letting you jump between tasks without pausing to set unfinished edits aside. Getting a second opinion from another perspective is a helpful check too.</p>
+<h2>Introducing global rate limiting</h2>
+<p><em>Cloudflare · 21 December 2026 · 2 min read · <a href="https://blog.cloudflare.com/global-rate-limiting/">Read the original</a> (9 min)</em></p>
+<h3>Why local limits break down</h3>
+<p>Rate limiting protects a server by capping how many requests one user or app can send over a short time. Cloudflare runs more than 340 data centers worldwide, and historically each location kept its own separate request counts. When a limit tracks an IP address, the network address tied to a connection, separate counts work well because one address usually hits the same nearby data center.</p>
+<p>The trouble starts when limits track things like API keys, which are access codes identifying an app or user, or total requests to a specific page. Requests sharing the same key can arrive from all over the world. Each data center might stay below the limit on its own while the combined traffic still overwhelms the customer&#x27;s server. Customers were left guessing safe per-location limits through trial and error.</p>
+<h3>Sharing only the counts that travel</h3>
+<p>Cloudflare solved this with global rate limiting, which merges counts from all locations into one shared total. Counting happens in the background so requests never stall waiting on distant servers. Because syncing takes a brief moment, each data center also enforces its own local limit as a safety net during sharp spikes or delays.</p>
+<p>Copying tens of billions of active counters everywhere would waste network bandwidth. So the team measured where counters actually appear. Their most telling result was that about 99 percent of counters are only ever used in a single data center. The real challenge was spotting and sharing the tiny fraction that actually goes global.</p>
+<h3>Observe instead of predicting</h3>
+<p>At first, the team tried to predict which counters would become global, but guessing created edge cases and made the system hard to understand. Instead, they built a simple global registry that collects small hashes, or short digital fingerprints, of counter keys. When the same fingerprint shows up in a second data center, that counter is marked to be shared through a tiered network of servers instead of broadcast everywhere. Occasional fingerprint mix-ups are harmless because they only cause an extra counter to be shared.</p>
+<p>For other developers, the main lesson is to measure real usage before tackling a huge scaling problem. Checking actual behavior showed that almost nothing needed global sharing, and observing beat guessing. Combined with a fast local fallback, the system keeps working reliably even when parts of the network lag.</p>
+<h2>How Netflix Sees Inside GenAI Requests</h2>
+<p><em>Netflix · 15 December 2026 · 2 min read · <a href="https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a">Read the original</a> (9 min)</em></p>
+<h3>Why Basic Monitoring Is Not Enough</h3>
+<p>When an app uses generative AI, software that creates text, images, or code, basic checks fall short. Knowing speed or error rates cannot tell engineers why an answer was poor or wasteful. To improve quality and efficiency, Netflix needs to see what went in and what came back. That includes prompts, chat histories, media, and replies. Because prompts can contain source code or internal documents, privacy matters too.</p>
+<p>Doing this is hard because AI traffic varies wildly. A text chat is tiny, while an image or video can be huge. Replies also often stream back piece by piece instead of arriving at once. Most importantly, logging must never hurt the live service. If capture slows down or breaks, the user&#x27;s request still has to finish.</p>
+<h3>Moving Heavy Work Off the Gateway</h3>
+<p>Instead of asking every app team to build custom logging, Netflix used its network proxy, a middleman that handles traffic for shared AI gateways. A separate helper reads passing requests so the gateway avoids extra work. If that helper stalls, the proxy simply skips it.</p>
+<p>The first version ran beside the gateway on the same server and queued data on disk. That showed the idea could work, but it exposed big flaws. Logging competed with live traffic for server resources. Waiting data could vanish if a server disappeared. Streamed pieces stayed split up, and very large files exceeded the data platform&#x27;s size limit.</p>
+<p>The improved version keeps only a tiny, fast relay on the gateway server. Heavy work moves to dedicated logging servers. Those servers stitch streamed pieces into one record, standardize known AI formats, and keep raw data for new formats so nothing is lost. They also strip sensitive headers like cookies and access keys, encrypt saved content, and delete it after a set time.</p>
+<h3>Consistent Records and One Key Lesson</h3>
+<p>The most telling result is how smoothly the new setup handles huge requests. When a body is too big for the main data stream, the logging servers save it in separate storage and leave a simple pointer in the record. Analysts get one steady view across providers, from tiny chats to large videos, while live gateways stay safe.</p>
+<p>One lesson applies well beyond AI. Treat request capture as its own data pipeline, not a simple log. Specifically, cap memory across all active requests together instead of per request. Many medium-sized streams running at once can exhaust a server just as quickly as one giant file.</p>
+<h2>Bringing application context to full-host eBPF profiling</h2>
+<p><em>Datadog · 1 December 2026 · 2 min read · <a href="https://www.datadoghq.com/blog/engineering/ebpf-profiling-application-context/">Read the original</a> (18 min)</em></p>
+<h3>The blind spot of system-wide profilers</h3>
+<p>Imagine a service handling checkout, browsing, and health checks together. A profiler, which measures where code spends time, might spot a slow data-formatting step. Yet it cannot tell you which request triggered it. That hides broken features inside healthy traffic.</p>
+<p>Older profilers lived inside each program and knew the active request. Still, each language needed its own setup, and they often missed work inside lower-level libraries. Whole-machine profilers use eBPF, a Linux feature that observes programs from outside. One tool watches every service at once, but loses sight of the service name and active request.</p>
+<h3>Two lightweight ways to share context</h3>
+<p>Datadog teamed up with OpenTelemetry, an open monitoring project, to let programs share this missing context with outside profilers. They created two layers because some facts rarely change while others shift constantly.</p>
+<p>The first layer describes the whole program, such as its service name, version, and environment. The program stores this note in a named slice of its own memory. Outside profilers can read it under standard Linux security rules, even if the program is stuck. During edits, a marker tells the profiler to retry instead of trusting mixed data.</p>
+<p>The second layer captures what one thread is doing right now, holding request tracking IDs and short route details. Because busy services switch tasks hundreds of thousands of times per second, updates must be tiny. Each program swaps a simple pointer or updates a compact, fixed-layout record in place when work shifts. The first layer also maps repeated field names to short numbers, shrinking what gets copied.</p>
+<h3>Real-world gains and a flexible standard</h3>
+<p>Tests in Java showed clear gains. Updating request context alongside one cached attribute ran more than twice as fast as Datadog&#x27;s older custom method, staying under one percent of a single processor core under heavy traffic.</p>
+<p>Real-world variety forced compromises. Languages like Go and Node.js move lightweight tasks across threads differently, and compiler and system quirks made the fastest memory-lookup setup hard to guarantee. So the standard recommends the fastest path while accepting fallback lookups and language-specific ways to share or find the data.</p>
+<p>For developers building shared tools elsewhere, the lesson is simple. Agree on the shape of your data, keep frequently run code minimal, and stay flexible about how different systems expose it.</p>
+</article>
+</body>
+</html>

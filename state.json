@@ -19,13 +19,20 @@
       "date": "2026-12-30",
       "path": "issues/2026-12-30.html",
       "title": "Digest 30 Dec"
+    },
+    {
+      "date": "2026-12-31",
+      "path": "issues/2026-12-31.html",
+      "title": "Digest 31 Dec"
     }
   ],
   "seen": {
     "https://blog.cloudflare.com/autonomous-waf/": "2026-12-28",
     "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/": "2026-12-30",
     "https://blog.cloudflare.com/dos-protection-stun-turn/": "2026-12-29",
+    "https://blog.cloudflare.com/global-rate-limiting/": "2026-12-31",
     "https://blog.cloudflare.com/tepd-disaggregation/": "2026-12-28",
+    "https://blog.github.com/ai-and-ml/generative-ai/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026/": "2026-12-31",
     "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/": "2026-12-28",
     "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/": "2026-12-28",
     "https://blog.github.com/open-source/git/highlights-from-git-2-98/": "2026-12-29",
@@ -33,7 +40,9 @@
     "https://netflixtechblog.com/building-a-real-time-ads-entity-graph-68e747e53371": "2026-12-28",
     "https://netflixtechblog.com/from-nine-hours-to-one-rethinking-how-netflix-runs-machine-learning-on-its-catalog-3c697eeed4e4": "2026-12-28",
     "https://netflixtechblog.com/generative-recommendation-at-netflix-with-semantic-ids-8626c8d802f4": "2026-12-29",
+    "https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a": "2026-12-31",
     "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7": "2026-12-30",
+    "https://www.datadoghq.com/blog/engineering/ebpf-profiling-application-context/": "2026-12-31",
     "https://www.datadoghq.com/blog/engineering/measuring-agent-experience/": "2026-12-28",
     "https://www.datadoghq.com/blog/engineering/scaling-api-security-findings-with-streaming-and-bounded-memory/": "2026-12-28"
   }
