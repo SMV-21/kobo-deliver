@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digest 1 Jan</title>
+<style>
+body { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 Georgia, serif; color: #111; background: #fff; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 3rem; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<article>
+<h1>Digest 1 Jan</h1>
+<p>3 articles, about 5 minutes of reading. Summaries are written by AI and may contain mistakes; each one links to the original.</p>
+<h2>These are the Copilot skills GitHub employees use every day</h2>
+<p><em>GitHub · 21 December 2026 · 2 min read · <a href="https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/">Read the original</a> (6 min)</em></p>
+<h3>Handing off the busywork</h3>
+<p>Imagine editing a single sentence inside a reusable snippet of documentation. When you send that change for review in a pull request, a way to propose project updates, only that one file appears. You still need to know which finished pages pull in that snippet so you can inspect it in context. One technical writer at GitHub solved this by teaching Copilot, an artificial intelligence assistant, to locate and open the affected pages. She automated the prep work and kept the final review for herself.</p>
+<p>That split is the main idea behind Copilot skills. A skill is a folder containing an instruction file that tells the assistant when and how to handle a task. Because it sits inside a project like normal code, teammates can share it, review edits together, and improve the rules over time.</p>
+<h3>How teams put skills to work</h3>
+<p>The article walks through a small starter skill that sorts documentation file paths into articles, shared snippets, or items to review manually. Unfamiliar paths are flagged on purpose so nothing gets guessed. The real value stands out in four workflows from around GitHub. A lawyer uses a skill that pairs contract summaries with highlighted screenshots of relevant excerpts so he can check each claim against exact wording. A social media specialist uses a skill that aligns video captions to speech and scene cuts, keeps text clear of app buttons, and checks for flashes or timing flaws.</p>
+<p>The author runs a skill that checks conversations, emails, and issue threads for answers before drafting a follow-up message for review. Meanwhile, an engineering manager uses one that compares a service uptime target with company guidelines and lists any differences. Across all of these cases, the skill gathers clear evidence so a human can make the call.</p>
+<h3>A practical lesson for any team</h3>
+<p>You do not need anything elaborate to try this idea. Choose a routine task, then list one sample input, the result you want, and a moment when the assistant should pause and ask rather than guess. Make the first draft small enough to verify manually.</p>
+<p>Next, ask a colleague to run the skill without your guidance. The first question they raise will show where your instructions fall short. Also keep in mind that plain instructions never enforce security rules. You still have to set access limits inside your tools, and you should inspect any shared skill files before installing them.</p>
+<h2>Observing BGP during an RPKI outage</h2>
+<p><em>Cloudflare · 18 December 2026 · 2 min read · <a href="https://blog.cloudflare.com/bgp-during-rpki-outage/">Read the original</a> (9 min)</em></p>
+<h3>When a root certificate arrives early</h3>
+<p>In November 2026, a certificate renewal went wrong at the internet registry serving Europe, the Middle East, and parts of Central Asia. Its new master certificate went out up to 15 minutes before its valid start time. This file sits at the root of RPKI, a security system that proves which networks may announce specific internet address blocks.</p>
+<p>Normally, when lower files fail validation, software falls back to the last good copy. The root file lacked that fallback rule. So the most widely used validation software dropped every record under that registry for many networks. While people treat this system as a security feature, the outage proved it is vital to stability too. A brief glitch shook BGP, the global system networks use to share routing directions.</p>
+<h3>What happened to global routing</h3>
+<p>To measure the damage, engineers examined global routing logs from stable connections. Normally, routes are labeled valid, invalid, or not found when records are absent. When the records vanished, both valid and invalid routes turned into not found. Thousands of invalid routes suddenly appeared worldwide. Many came from rightful owners announcing address blocks sized outside their allowed limits, some possibly for traffic tuning or by mistake. That spike showed how much noisy routing data the check quietly blocks every day.</p>
+<p>Overall routing updates also jumped far above normal levels. The most telling result involved routes that started out valid. Losing a valid label should have changed nothing, because most networks accept unchecked routes to stay online. Still, up to 85 valid address blocks went dark because some upstream providers reject unchecked routes.</p>
+<h3>One lesson about shared status</h3>
+<p>Valid routes also set off huge waves of wasted update traffic. Some networks stamp validation labels onto routing messages passed to neighbors. During the outage, valid routes lost that label. When the certificate turned valid, they got it back. Those flips drove two needless waves of global updates.</p>
+<p>For developers outside networking, there is one sharp lesson here. Do not pack temporary check results into shared messages sent to other systems. Letting unchecked traffic pass keeps a validator outage from cutting users off. Attaching fleeting status labels to forwarded messages turns one short local hiccup into cascading noise everywhere else.</p>
+<h2>Inference in Netflix’s Model Serving: From Classical ML to LLMs</h2>
+<p><em>Netflix · 11 December 2026 · 2 min read · <a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1">Read the original</a> (18 min)</em></p>
+<h3>When a Function Call Outgrows Its App</h3>
+<p>Netflix uses machine learning for features like ranking the Continue Watching row and spotting payment fraud, serving about one million requests per second. Serving a model means a full workflow: gathering data, preparing inputs, running inference (executing the trained model), and shaping the result. Originally, inference ran right inside the same Java application as the rest of that workflow, like a simple function call.</p>
+<p>Heavier models broke that setup. Many modern model tools lack Java support, so bridging into native code grew hard to maintain. Inside one process, models competed with the workflow for threads and memory. Memory outside Java&#x27;s managed area could grow until the operating system killed the process. Tuning one model was impossible, and scaling inference meant scaling the entire app.</p>
+<h3>Splitting Out, Then Unifying</h3>
+<p>Netflix first moved inference onto dedicated clusters. That enabled independent scaling, per-model tuning, and graphics processors for deep learning and large language models. Yet it created a clunky second system. A separate management layer complicated deployments and rollbacks, a custom request format forced extra data conversion, and teams had to maintain two paths.</p>
+<p>Their new design keeps the split while unifying the machinery. One shared control layer deploys, monitors, routes, and rolls back both clusters together, verifying compatibility before traffic arrives. Standard request formats replaced the custom one, cutting out most data conversion and letting other callers use models directly. Every model is moving to this single path as the old in-process option is phased out, while one training run keeps workflow and model versions aligned.</p>
+<h3>Surprising Results and a Lasting Lesson</h3>
+<p>In a test on one heavy recommendation workload, leaving the Java process brought the biggest win. The old setup handled only 89 of 120 requests per second, with its slowest one percent taking around 8 seconds or more and noticeable errors. Running inference in a separate container on the same machine, with the same processor count, performed much better. Sending requests over the network to a remote cluster added only about 2 milliseconds to typical response times. Queueing, thread contention, and uneven load caused most of the extra delay. Even after tuning, remote inference still trailed slightly, yet gained independent scaling and access to graphics hardware.</p>
+<p>The lesson for any developer is the power of a clean boundary. Because Netflix gave the inference step a strict contract early on, teams could separate it, adopt standard formats, and switch between remote and side-by-side deployment layouts just by changing configuration, with no workflow rewrites.</p>
+</article>
+</body>
+</html>
