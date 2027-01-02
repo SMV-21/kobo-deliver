@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Digest 2 Jan</title>
+<style>
+body { max-width: 38rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 Georgia, serif; color: #111; background: #fff; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 3rem; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<article>
+<h1>Digest 2 Jan</h1>
+<p>3 articles, about 5 minutes of reading. Summaries are written by AI and may contain mistakes; each one links to the original.</p>
+<h2>Adding custom CodeQL queries to Code Scanning</h2>
+<p><em>GitHub · 18 December 2026 · 2 min read · <a href="https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/">Read the original</a> (10 min)</em></p>
+<h3>Going beyond default security scans</h3>
+<p>Automated scanners are a great safety net, yet generic rules only go so far. GitHub builds a tool called CodeQL into its Code Scanning feature to find security flaws, and open source projects can use it for free. CodeQL turns source code into a searchable database of facts. It then runs queries, which are structured searches, to spot risky patterns.</p>
+<p>For most teams, the simple default setup is enough. It picks the languages to check, runs a cautious rule set to keep false alarms low, and posts alerts inside the repository. The gap appears when your project has unique bug patterns, or when you ship a library that others can configure unsafely. Default rules cannot know your project well enough to catch those mistakes.</p>
+<h3>Tailoring scans to your project</h3>
+<p>Switching to the advanced setup places an automated workflow file inside your repository. You control when scans run, which languages are checked, and how compiled projects build so generated files get analyzed too. You can also drop noisy folders like tests and build outputs so they do not create unwanted alerts. Projects without manual builds skip those folders up front. Manual builds filter them out of the final alert report before uploading it.</p>
+<p>Placing your scan settings in a separate file makes them portable across multiple repositories. There, you can enable broader built-in rule sets or turn off checks that do not apply to your code. You can also add your own queries kept in the repository as a pack, which is a folder bundling queries with their dependencies.</p>
+<h3>Writing and sharing custom rules</h3>
+<p>Designing custom rules usually demands deep knowledge of your code, security flaws, and query syntax. You can also prompt an AI coding assistant to suggest them. The maintainer of the openapi-backend library gave GitHub Copilot a threat model, a guide to potential risks, and asked it to find insecure uses. Copilot created query packs and helper models describing risky usage to catch unsafe ways to use the library. Users can plug those packs straight into their own scans.</p>
+<p>That idea works far beyond CodeQL. When you maintain a library or shared tool, shipping safe defaults is not the only way to help users. Turning a clear threat model into shared automated checks lets other teams catch dangerous setups in their regular scans.</p>
+<h2>A year in milliseconds: 2026 Radar Year in Review</h2>
+<p><em>Cloudflare · 16 December 2026 · 2 min read · <a href="https://blog.cloudflare.com/radar-2026-year-in-review/">Read the original</a> (18 min)</em></p>
+<h3>Watching the Whole Internet Change</h3>
+<p>The internet moves fast, and those shifts are hard to see from a single app. Knowing who sends traffic, why connections fail, and how security evolves helps developers build better software. Each December, Cloudflare reviews data from its global network to map how the web changed over the year.</p>
+<p>The data shows the web still mirrors real life. During the 2026 World Cup final, human traffic surged, jumping at halftime in most participating countries as viewers checked their phones. When a total solar eclipse crossed Iceland, Spain, and Portugal, traffic plunged as people stopped scrolling to look up. Yet when connectivity breaks, bad code is rarely the culprit. Three in four major outages came from power grid failures, wars, or government-ordered shutdowns.</p>
+<h3>Bots Now Outnumber Human Visitors</h3>
+<p>The most telling finding of 2026 is that automated traffic now dominates web page requests. About three in five requests for web pages came from bots. Humans did not leave; human traffic kept growing. Bots simply multiplied much faster. Crawlers that index sites for search engines stayed busy, while crawlers collecting data to train artificial intelligence models nearly caught up.</p>
+<p>Among AI agents, which are automated tools that fetch pages on a person&#x27;s behalf, Claude overtook ChatGPT in September and handled half of those requests late in the year. Physical access also shifted in remote regions. Satellite internet expanded fastest where local networks were slow, filling gaps rather than replacing fast wired lines. Overall, traffic remains heavily concentrated, with under a hundred networks carrying half of all requests.</p>
+<h3>Safer Plumbing and One Practical Lesson</h3>
+<p>Beneath the surface, internet plumbing grew safer. Seven in ten common internet address routes now use signed records proving which networks may advertise them, cutting the risk of hijacked traffic. Encryption built to resist future quantum computers also spread, shielding nearly three in four secure human web connections from attackers who save data now to crack later.</p>
+<p>One lesson applies to developers everywhere. Stop assuming your incoming traffic is mostly human or that outages come only from software bugs. Bots and AI tools now drive the bulk of web page requests, so plan how your services treat them. And because physical events knock whole regions offline, building resilient software means preparing for disruptions well beyond your own code.</p>
+<h2>To Catch an Uplift: Measuring the Impact of Ads on Netflix</h2>
+<p><em>Netflix · 7 December 2026 · 2 min read · <a href="https://netflixtechblog.com/to-catch-an-uplift-measuring-the-impact-of-ads-on-netflix-b5f3e838b56d">Read the original</a> (10 min)</em></p>
+<h3>The Hidden Trap in Ad Testing</h3>
+<p>Advertisers pay Netflix to reach a huge audience and want proof their ads work. Methods without real experiments are unreliable, and testing by region is slow. A standard test seems simple. Split eligible viewers randomly into a test group and a comparison group. Let the ad enter the auction for the test group, and block it for the comparison group.</p>
+<p>There is a catch. Limited slots and competing bids mean many test viewers never actually see the ad. Comparing full groups measures eligibility, not exposure. If only one in five sees it, the impact looks five times too small. Filtering down to actual viewers fails too, because targeting picks specific people, like hat wearers for a hat ad, who do not match the whole comparison group.</p>
+<h3>Ghost Ads in the Live Auction</h3>
+<p>Netflix solves this with ghost ads inside its real auction. Other approaches fall short. Swapping in an unrelated charity ad can change viewer mood. Running a fake simulated auction can drift from reality over time.</p>
+<p>Instead, comparison viewers enter the exact same live auction. Only at the last step, after bids are judged and before delivery, does Netflix step in. If the tested ad wins, the system withholds it, plays the next best ad, and records a ghost impression, meaning a log entry for an ad that would have played. That log mimics real view timing. Viewers are assigned on the fly so each stays in one group per campaign without always landing in the same bucket across campaigns. This yields a fair comparison group of people who would have seen the ad.</p>
+<h3>Results and a Monitoring Lesson</h3>
+<p>This powers two measurement products. One uses brief surveys inside Netflix to track brand opinions, adjusting answers so they represent all exposed viewers, not just survey takers. The other matches ad views to later actions, like subscribing or buying, on an advertiser&#x27;s own site or app. Since launching in late 2025, the large majority of experiments have passed automated quality checks confirming the ad stayed blocked and both groups looked very similar.</p>
+<p>The clearest lesson for other developers is how to monitor a shifting system. Each test tracks running totals to catch isolated bugs. Netflix also watches the median group imbalance across all active tests over a rolling window of a few hours. When many tests shift together, it signals an upstream change in the shared auction, letting teams alert partner teams before results suffer.</p>
+</article>
+</body>
+</html>
